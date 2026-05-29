@@ -9241,6 +9241,9 @@ typedef NS_ENUM(NSUInteger, PTYSessionTmuxReport) {
                                                                  format:@"#{pane_title}"
                                                                  target:[NSString stringWithFormat:@"%%%@", @(self.tmuxPane)]
                                                            variableName:iTermVariableKeySessionTmuxPaneTitle
+                                                      shouldAcceptValue:^BOOL(NSString * _Nonnull) {
+        return [weakSelf screenAllowTitleSetting];
+    }
                                                                   block:^(NSString * _Nonnull title) {
         [weakSelf setTitleFromTmuxTitleMonitor:title];
     }];
@@ -9248,6 +9251,9 @@ typedef NS_ENUM(NSUInteger, PTYSessionTmuxReport) {
 }
 
 - (void)setTitleFromTmuxTitleMonitor:(NSString *)title {
+    if (![self screenAllowTitleSetting]) {
+        return;
+    }
     if (title) {
         [self setSessionSpecificProfileValues:@{ KEY_TMUX_PANE_TITLE: title ?: @""}];
         [self.delegate sessionDidUpdatePaneTitle:self];
@@ -9839,7 +9845,9 @@ typedef NS_ENUM(NSUInteger, PTYSessionTmuxReport) {
 
 - (void)tmuxWindowRenamedWithId:(int)windowId to:(NSString *)newName {
     PTYSession *representativeSession = [[_tmuxController sessionsInWindow:windowId] firstObject];
-    [representativeSession.delegate sessionDidChangeTmuxWindowNameTo:newName];
+    if ([representativeSession screenAllowTitleSetting]) {
+        [representativeSession.delegate sessionDidChangeTmuxWindowNameTo:newName];
+    }
     [_tmuxController windowWasRenamedWithId:windowId to:newName];
 }
 

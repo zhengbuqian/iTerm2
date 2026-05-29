@@ -429,6 +429,10 @@ Settings Improvements:
   you commit a selection.
 
 Bug Fixes:
+- Manually edited session names are no
+  longer overwritten by tmux integration
+  title changes when application title
+  changes are disabled.
 - AI chat no longer fails with a tool_use_id
   error after an auto-approved command. The
   tool call was dropped from saved history

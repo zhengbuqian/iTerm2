@@ -21,6 +21,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, nonatomic, readonly) NSString *lastValue;
 @property (nonatomic, readonly) NSString *variableName;
 @property (nonatomic, readonly) NSString *format;
+@property (nullable, nonatomic, copy) BOOL (^shouldAcceptValue)(NSString *value);
 
 - (instancetype)init NS_UNAVAILABLE;
 
@@ -32,6 +33,17 @@ NS_ASSUME_NONNULL_BEGIN
                          format:(NSString *)format
                          target:(NSString *)tmuxTarget
                    variableName:(nullable NSString *)variableName
+                          block:(void (^ _Nullable)(NSString *))block;
+
+// If `fallbackVariableName` is nonnil, the value of the variable named
+// `fallbackVariableName` will be used for tmux 2.8 and earlier.
+- (instancetype)initWithGateway:(TmuxGateway *)gateway
+                          scope:(nullable id<iTermVariableVendor>)scope
+           fallbackVariableName:(nullable NSString *)fallbackVariableName
+                         format:(NSString *)format
+                         target:(NSString *)tmuxTarget
+                   variableName:(nullable NSString *)variableName
+              shouldAcceptValue:(BOOL (^ _Nullable)(NSString *value))shouldAcceptValue
                           block:(void (^ _Nullable)(NSString *))block NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithGateway:(TmuxGateway *)gateway

@@ -30,6 +30,24 @@
                          target:(NSString *)target
                    variableName:(NSString *)variableName
                           block:(void (^)(NSString *))block {
+    return [self initWithGateway:gateway
+                           scope:scope
+            fallbackVariableName:fallbackVariableName
+                          format:format
+                          target:target
+                    variableName:variableName
+               shouldAcceptValue:nil
+                           block:block];
+}
+
+- (instancetype)initWithGateway:(TmuxGateway *)gateway
+                          scope:(id<iTermVariableVendor> _Nullable)scope
+           fallbackVariableName:(NSString * _Nullable)fallbackVariableName
+                         format:(NSString *)format
+                         target:(NSString *)target
+                   variableName:(NSString * _Nullable)variableName
+              shouldAcceptValue:(BOOL (^ _Nullable)(NSString *value))shouldAcceptValue
+                          block:(void (^ _Nullable)(NSString *value))block {
     self = [super init];
     if (self) {
         _gateway = gateway;
@@ -37,6 +55,7 @@
         _format = [format copy];
         _target = [target copy];
         _variableName = [variableName copy];
+        _shouldAcceptValue = [shouldAcceptValue copy];
         _block = [block copy];
         _fallbackVariableName = [fallbackVariableName copy];
         _interval = 1;
@@ -158,8 +177,11 @@
         // Probably the pane went away and we'll be dealloced soon.
         return;
     }
-    _lastValue = [value copy];
     _haveOutstandingRequest = NO;
+    if (self.shouldAcceptValue && !self.shouldAcceptValue(value)) {
+        return;
+    }
+    _lastValue = [value copy];
     if (_variableName) {
         [self.scope setValue:value forVariableNamed:_variableName];
     }

@@ -4903,6 +4903,15 @@ typedef struct {
     return tmuxController_;
 }
 
+- (BOOL)allowAutomaticTitleSettingForActiveSession {
+    PTYSession *activeSession = self.activeSession;
+    if (!activeSession) {
+        return YES;
+    }
+    return [iTermProfilePreferences boolForKey:KEY_ALLOW_TITLE_SETTING
+                                     inProfile:activeSession.profile];
+}
+
 - (void)installTmuxTitleMonitor {
     assert(!_tmuxTitleMonitor);
     if (self.tmuxWindow < 0) {
@@ -4915,11 +4924,14 @@ typedef struct {
                                                                  format:@"#{T:set-titles-string}"
                                                                  target:[NSString stringWithFormat:@"@%@", @(self.tmuxWindow)]
                                                            variableName:iTermVariableKeyTabTmuxWindowTitle
+                                                      shouldAcceptValue:^BOOL(NSString * _Nonnull) {
+        return [weakSelf allowAutomaticTitleSettingForActiveSession];
+    }
                                                                   block:^(NSString * _Nonnull newTitle) {
         [weakSelf tmuxTitleDidChange];
     }];
     [_tmuxTitleMonitor updateOnce];
-    if (self.titleOverride.length == 0) {
+    if (self.titleOverride.length == 0 && [self allowAutomaticTitleSettingForActiveSession]) {
         // Show the tmux window title if both the tmux option set-titles is on and the user hasn't
         // already set a title override.
         self.variablesScope.tabTitleOverrideFormat = [NSString stringWithFormat:@"%@\\(%@?)",
